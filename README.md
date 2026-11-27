@@ -178,4 +178,4 @@ Wrangler mostra a URL `https://armazem-norte-api.<conta>.workers.dev`. Ajuste `A
 
 ## Coleções de teste manual
 
-`docs/armazem-norte.postman_collection.json` (Postman/Insomnia) e `docs/armazem-norte.http` (REST Client). Use `baseUrl`, `clientId` e `productId`. Para o fluxo do comprador, chame `/auth/register` ou `/auth/login` e mantenha o cookie `armazem_session` (`curl -c cookies.txt` / `-b cookies.txt`).
+`docs/armazem-norte.postman_collection.json` (Postman/Insomnia) e `docs/armazem-norte.http` (REST Client). `baseUrl` já vem apontando para o Worker publicado; ajuste só `clientId` (retorno do cadastro) e `productId`. Para o fluxo do comprador, chame `/auth/register` ou `/auth/login` e mantenha o cookie `armazem_session` (`curl -c cookies.txt` / `-b cookies.txt`).

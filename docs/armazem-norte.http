@@ -1,7 +1,7 @@
 # Compatível com a extensão REST Client (VS Code) e com o HTTP Client do JetBrains.
 # Troque baseUrl pela URL do Worker publicado para testar a produção.
 
-@baseUrl = http://localhost:8787
+@baseUrl = https://armazem-norte-backend.arielnunes124.workers.dev
 @clientId = 1
 @productId = 1
 
