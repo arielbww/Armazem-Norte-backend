@@ -9,7 +9,7 @@
     "traces": { "enabled": true, "head_sampling_rate": 0.1 }
   },
   "vars": {
-    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173",
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,https://armazem-norte-frontend.arielnunes124.workers.dev",
     "PAGES_PROJECT": "armazem-norte",
     "ALLOW_LEGACY_ROUTES": "true"
   },

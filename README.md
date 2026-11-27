@@ -150,6 +150,8 @@ Origens aceitas:
 - lista em `ALLOWED_ORIGINS` (separada por vírgula);
 - `https://<PAGES_PROJECT>.pages.dev` e previews `https://<hash>.<PAGES_PROJECT>.pages.dev`.
 
+Deploy atual do front: `https://armazem-norte-frontend.arielnunes124.workers.dev`, incluído em `ALLOWED_ORIGINS`.
+
 Respostas incluem `Access-Control-Allow-Credentials: true`, necessário para o cookie.
 
 ## Publicando
