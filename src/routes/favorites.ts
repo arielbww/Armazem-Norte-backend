@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { addFavorite, listFavorites, removeFavorite } from "../lib/favorites";
+import { requireLegacyRoutes } from "../lib/legacy";
 import { readJson } from "../lib/http";
 import { favoriteSchema, parseBody, parseId } from "../schemas";
 
@@ -8,6 +9,8 @@ import { favoriteSchema, parseBody, parseId } from "../schemas";
  * testes existentes. O front-end usa /favorites com a sessão do cliente logado.
  */
 export const favorites = new Hono<{ Bindings: Env }>();
+
+favorites.use("*", requireLegacyRoutes);
 
 favorites.post("/:id/favorites", async (c) => {
   const clientId = parseId(c.req.param("id"));

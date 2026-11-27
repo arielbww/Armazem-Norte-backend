@@ -6,7 +6,9 @@ export const SESSION_COOKIE = "armazem_session";
 const MAX_AGE = 60 * 60 * 24 * 7;
 
 function secret(c: Context): string {
-  return c.env.SESSION_SECRET ?? "armazem-norte-dev-secret";
+  const value = (c.env as { SESSION_SECRET?: string }).SESSION_SECRET;
+  if (!value) throw new AppError(500, "Sessão não configurada no servidor.");
+  return value;
 }
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -45,9 +47,10 @@ export async function createSession(c: Context, clientId: number): Promise<void>
   const token = `${payload}.${toBase64Url(await signature(payload, secret(c)))}`;
   const secure = c.req.url.startsWith("https://");
 
+  // Pages -> Worker é cross-site: em HTTPS o cookie precisa de SameSite=None.
   setCookie(c, SESSION_COOKIE, token, {
     httpOnly: true,
-    sameSite: "Lax",
+    sameSite: secure ? "None" : "Lax",
     secure,
     path: "/",
     maxAge: MAX_AGE,
@@ -71,7 +74,13 @@ export async function sessionClientId(c: Context): Promise<number | null> {
 
   const payload = `${rawId}.${rawExpires}`;
   const expected = await signature(payload, secret(c));
-  if (!sameSignature(fromBase64Url(rawSignature), expected)) return null;
+  let provided: Uint8Array;
+  try {
+    provided = fromBase64Url(rawSignature);
+  } catch {
+    return null;
+  }
+  if (!sameSignature(provided, expected)) return null;
 
   const id = Number(rawId);
   return Number.isInteger(id) && id > 0 ? id : null;

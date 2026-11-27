@@ -12,9 +12,12 @@ import { categories, products } from "./routes/products";
 const app = new Hono<{ Bindings: Env }>();
 
 function isAllowedOrigin(origin: string, env: Env): boolean {
-  const allowed = env.ALLOWED_ORIGINS.split(",").map((value) => value.trim()).filter(Boolean);
+  const allowed = (env.ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
   if (allowed.includes(origin)) return true;
-  const project = env.PAGES_PROJECT.replace(/[^a-z0-9-]/gi, "");
+  const project = (env.PAGES_PROJECT ?? "").replace(/[^a-z0-9-]/gi, "");
   if (!project) return false;
   return new RegExp(`^https://([a-z0-9-]+\\.)?${project}\\.pages\\.dev$`, "i").test(origin);
 }

@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import app from "../src/index";
 import { verifyPassword } from "../src/lib/password";
 import { PRODUCTS, call, createClient, external, mockFakeStore, resetDatabase } from "./helpers";
 
@@ -245,6 +246,23 @@ describe("autenticação do comprador", () => {
     return cookie!;
   }
 
+  it("em HTTPS usa cookie Secure e SameSite=None para o front no Pages", async () => {
+    const response = await app.request(
+      "https://armazem-norte-api.example.com/auth/register",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "Ana", email: "ana@example.com", password: "segredo123" }),
+      },
+      env,
+    );
+    expect(response.status).toBe(201);
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("Secure");
+    expect(cookie).toContain("SameSite=None");
+  });
+
   it("registra uma conta, mantém a sessão e faz logout", async () => {
     const registered = await call("POST", "/auth/register", {
       name: "Ana Souza",
@@ -356,5 +374,18 @@ describe("infraestrutura da API", () => {
     const response = await call("GET", "/nao-existe");
     expect(response.status).toBe(404);
     expect(await response.json()).toMatchObject({ error: { status: 404 } });
+  });
+
+  it("desliga as rotas legadas quando ALLOW_LEGACY_ROUTES=false", async () => {
+    const envMutavel = env as unknown as { ALLOW_LEGACY_ROUTES: string };
+    const original = envMutavel.ALLOW_LEGACY_ROUTES;
+    try {
+      envMutavel.ALLOW_LEGACY_ROUTES = "false";
+      expect((await call("GET", "/clients")).status).toBe(404);
+      expect((await call("GET", "/clients/1/favorites")).status).toBe(404);
+      expect((await call("GET", "/favorites")).status).toBe(401);
+    } finally {
+      envMutavel.ALLOW_LEGACY_ROUTES = original;
+    }
   });
 });

@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { AppError, isUniqueViolation } from "../lib/errors";
+import { requireLegacyRoutes } from "../lib/legacy";
 import { readJson } from "../lib/http";
 import { hashPassword } from "../lib/password";
 import { createClientSchema, parseBody, parseId, updateClientSchema } from "../schemas";
@@ -18,6 +19,8 @@ const PUBLIC_COLUMNS = "id, name, email, created_at";
 const EMAIL_TAKEN = "Já existe um cliente cadastrado com este e-mail.";
 
 export const clients = new Hono<{ Bindings: Env }>();
+
+clients.use("*", requireLegacyRoutes);
 
 clients.post("/", async (c) => {
   const input = parseBody(createClientSchema, await readJson(c));
