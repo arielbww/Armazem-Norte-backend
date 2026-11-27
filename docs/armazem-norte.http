@@ -1,0 +1,61 @@
+# Compatível com a extensão REST Client (VS Code) e com o HTTP Client do JetBrains.
+# Troque baseUrl pela URL do Worker publicado para testar a produção.
+
+@baseUrl = http://localhost:8787
+@clientId = 1
+@productId = 1
+
+### 1. Cadastrar cliente
+POST {{baseUrl}}/clients
+Content-Type: application/json
+
+{
+  "name": "Ana Souza",
+  "email": "ana@example.com",
+  "password": "segredo123"
+}
+
+### 2. Listar clientes
+GET {{baseUrl}}/clients
+
+### 3. Consultar cliente por ID
+GET {{baseUrl}}/clients/{{clientId}}
+
+### 4. Atualizar cliente
+PUT {{baseUrl}}/clients/{{clientId}}
+Content-Type: application/json
+
+{
+  "name": "Ana Souza Lima",
+  "email": "ana.lima@example.com",
+  "password": "novasenha456"
+}
+
+### 5. Excluir cliente
+DELETE {{baseUrl}}/clients/{{clientId}}
+
+### 6. Listar produtos
+GET {{baseUrl}}/products
+
+### 6b. Listar produtos por categoria
+GET {{baseUrl}}/products?category=jewelery
+
+### 7. Consultar produto por ID
+GET {{baseUrl}}/products/{{productId}}
+
+### 8. Listar categorias
+GET {{baseUrl}}/categories
+
+### 9. Adicionar favorito
+POST {{baseUrl}}/clients/{{clientId}}/favorites
+Content-Type: application/json
+
+{
+  "product_id": 1
+}
+
+### 10. Listar favoritos
+GET {{baseUrl}}/clients/{{clientId}}/favorites
+
+### 11. Remover favorito
+DELETE {{baseUrl}}/clients/{{clientId}}/favorites/{{productId}}
